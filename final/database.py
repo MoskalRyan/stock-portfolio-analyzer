@@ -25,8 +25,10 @@ def add_stock(stock: str, shares: float, purchase_price: float, purchase_date: s
         """,
         (stock, shares, purchase_price, purchase_date)
     )
+    stock_id = cursor.lastrowid
     conn.commit()
     conn.close()
+    return stock_id
 
 def remove_stock(stock_to_delete: str):
     conn = sqlite3.connect(stocks)
@@ -35,8 +37,9 @@ def remove_stock(stock_to_delete: str):
         """
         DELETE FROM stocks WHERE id = ?
         """,
-        (stock_to_delete)
+        (stock_to_delete,)
     )
+    print("Rows delted:", cursor.rowcount)
     conn.commit()
     conn.close()
 

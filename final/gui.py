@@ -6,6 +6,7 @@ from datetime import datetime
 from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg
 from database import add_stock, get_stock, get_stocks, remove_stock, update_stock
 from market_data import verify_valid_stock_ticker
+from portfolio import current_value
 
 def validate_stock_entry(ticker, shares, date_purchased) -> str | None:
     cleaned_ticker = ticker.strip()
@@ -146,13 +147,15 @@ class Application:
 
             if validate_stock_entry(ticker, shares, date_purchased) is not None:
                 return messagebox.showerror("Invalid Ticket", validate_stock_entry(ticker, shares, date_purchased))
-            add_stock(ticker, shares, purchase_price, date_purchased)
+            stock_id = add_stock(ticker, shares, purchase_price, date_purchased)
+            print(stock_id)
 
-            value = 0
+            value = current_value(shares, ticker)
             calc_return = 0
-            self.tr_Holdings.insert("", "end", text=ticker, values=(ticker, shares, value, calc_return))
+            self.tr_Holdings.insert("", "end", iid=str(stock_id), text=ticker, values=(ticker, shares, value, calc_return))
 
             new_window.destroy()
+
 
         bt_enter = tk.Button(new_window, text="Enter", command=on_bt_enter)
         bt_enter.place(x=102, y=200, width=95, height=32)
@@ -164,10 +167,10 @@ class Application:
 
     def on_bt_remove(self):
         selected_stock = self.tr_Holdings.selection()
-        stock_to_delete = self.tr_Holdings.item(selected_stock[0], "values")
-        for values in selected_stock:
-            self.tr_Holdings.delete(values)
-        remove_stock(stock_to_delete[0])
+        if selected_stock:
+            stock_id = int(selected_stock[0])
+            self.tr_Holdings.delete(selected_stock[0])
+            remove_stock(stock_id)
 
 
     def plot_ch_portfolio(self, x, y):

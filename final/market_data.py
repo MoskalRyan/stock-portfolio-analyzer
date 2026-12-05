@@ -1,6 +1,6 @@
 import yfinance as yf
 from datetime import timedelta, datetime
-import requests
+
 
 
 def verify_valid_stock_ticker(ticker):
@@ -19,5 +19,3 @@ def get_current_price(ticker):
     data = stock.info.get("regularMarketPrice")
     return data
 
-print(verify_valid_stock_ticker("AAPL"))
-print(verify_valid_stock_ticker("asfjklasdfkl"))
