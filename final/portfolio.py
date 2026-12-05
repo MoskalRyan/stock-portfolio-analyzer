@@ -1,14 +1,15 @@
 from market_data import get_current_price
-from database import get_stock
 
-def cost_basis():
-    ...
 
+def cost_basis(shares, purchase_price) -> float:
+    return round(float(shares) * float(purchase_price), 2)
+
+    
 def current_value(shares, ticker) -> float:
-    value = round(float(shares) * get_current_price(ticker), 2)
-    return value
+    return round(float(shares) * get_current_price(ticker), 2)
 
-def return_percent():
-    ...
+def return_(c_basis, value) -> float:
+    return round(value - c_basis, 2)
 
-print(current_value(12, "AAPL"))
+def return_percent(c_basis, value) -> float:
+    return round((value - c_basis)/c_basis * 100, 2)

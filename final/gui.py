@@ -6,7 +6,7 @@ from datetime import datetime
 from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg
 from database import add_stock, get_stock, get_stocks, remove_stock, update_stock
 from market_data import verify_valid_stock_ticker
-from portfolio import current_value
+from portfolio import current_value, return_percent, cost_basis, return_
 
 def validate_stock_entry(ticker, shares, date_purchased) -> str | None:
     cleaned_ticker = ticker.strip()
@@ -80,15 +80,17 @@ class Application:
         self.bt_risk = tk.Button(root, text="Analyze Risk", command=self.on_bt_risk)
         self.bt_risk.place(x=310, y=450, width=110, height=30)
 
-        self.tr_Holdings = ttk.Treeview(root, columns=("col1", "col2", "col3", "col4"), show="headings")
+        self.tr_Holdings = ttk.Treeview(root, columns=("col1", "col2", "col3", "col4", "col5"), show="headings")
         self.tr_Holdings.column("col1", width=5, minwidth=5, stretch=True)
         self.tr_Holdings.column("col2", width=5, minwidth=5, stretch=True)
         self.tr_Holdings.column("col3", width=5, minwidth=5, stretch=True)
         self.tr_Holdings.column("col4", width=5, minwidth=5, stretch=True)
+        self.tr_Holdings.column("col5", width=5, minwidth=5, stretch=True)
         self.tr_Holdings.heading("col1", text="Stock")
         self.tr_Holdings.heading("col2", text="Shares")
         self.tr_Holdings.heading("col3", text="Value")
         self.tr_Holdings.heading("col4", text="Return")
+        self.tr_Holdings.heading("col5", text="Return %")
         self.tr_Holdings.place(x=129, y=290, width=460, height=150)
 
         self.sb_holdings = tk.Scrollbar(root, orient="vertical")
@@ -106,8 +108,10 @@ class Application:
 
     def load_stocks(self):
         stocks = get_stocks()
+        
         for stock in stocks:
-            self.tr_Holdings.insert("", "end", values=stock[1:3:1])
+            stock_id = stock[0]
+            self.tr_Holdings.insert("", "end",iid=str(stock_id), values=stock[1:3:1])
 
     def on_bt_add(self):
         new_window = tk.Tk()
@@ -148,11 +152,13 @@ class Application:
             if validate_stock_entry(ticker, shares, date_purchased) is not None:
                 return messagebox.showerror("Invalid Ticket", validate_stock_entry(ticker, shares, date_purchased))
             stock_id = add_stock(ticker, shares, purchase_price, date_purchased)
-            print(stock_id)
+            
 
             value = current_value(shares, ticker)
-            calc_return = 0
-            self.tr_Holdings.insert("", "end", iid=str(stock_id), text=ticker, values=(ticker, shares, value, calc_return))
+            c_basis = cost_basis(shares, purchase_price)
+            total_return = return_(c_basis, value)
+            r_percent = return_percent(c_basis, value)
+            self.tr_Holdings.insert("", "end", iid=str(stock_id), text=ticker, values=(ticker, shares, value, total_return, r_percent))
 
             new_window.destroy()
 

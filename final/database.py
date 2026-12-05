@@ -39,7 +39,6 @@ def remove_stock(stock_to_delete: str):
         """,
         (stock_to_delete,)
     )
-    print("Rows delted:", cursor.rowcount)
     conn.commit()
     conn.close()
 
