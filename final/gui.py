@@ -5,11 +5,16 @@ from matplotlib.figure import Figure
 from datetime import datetime
 from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg
 from database import add_stock, get_stock, get_stocks, remove_stock, update_stock
+from market_data import verify_valid_stock_ticker
 
 def validate_stock_entry(ticker, shares, date_purchased) -> str | None:
     cleaned_ticker = ticker.strip()
     cleaned_shares = shares.strip()
     cleaned_date_purchased = date_purchased.strip()
+
+    result = verify_valid_stock_ticker(cleaned_ticker)
+    if result == "Invalid Stock Ticker":
+        return result
 
     try:
         float(cleaned_shares)
@@ -138,6 +143,7 @@ class Application:
             shares = en_shares.get()
             purchase_price = en_purchase_price.get()
             date_purchased = en_date_purchased.get()
+
             if validate_stock_entry(ticker, shares, date_purchased) is not None:
                 return messagebox.showerror("Invalid Ticket", validate_stock_entry(ticker, shares, date_purchased))
             add_stock(ticker, shares, purchase_price, date_purchased)
