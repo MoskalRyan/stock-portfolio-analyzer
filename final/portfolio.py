@@ -13,3 +13,6 @@ def return_(c_basis, value) -> float:
 
 def return_percent(c_basis, value) -> float:
     return round((value - c_basis)/c_basis * 100, 2)
+
+def update_value(portfolio):
+    

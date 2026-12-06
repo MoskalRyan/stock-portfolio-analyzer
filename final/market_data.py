@@ -1,7 +1,4 @@
 import yfinance as yf
-from datetime import timedelta, datetime
-
-
 
 def verify_valid_stock_ticker(ticker):
     try:
