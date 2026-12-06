@@ -105,6 +105,7 @@ class Application:
         self.sb_holdings.config(command=self.tr_Holdings.yview)
         self.tr_Holdings.config(yscrollcommand=self.sb_holdings.set)
         self.load_stocks()
+        self.update_valuation()
 
     def load_stocks(self):
         stocks = get_stocks()
@@ -165,6 +166,31 @@ class Application:
 
         bt_enter = tk.Button(new_window, text="Enter", command=on_bt_enter)
         bt_enter.place(x=102, y=200, width=95, height=32)
+
+    def update_valuation(self):
+        stocks = get_stocks()
+        portfolio_value = 0
+        portfolio_cost_basis = 0
+
+
+        for stock in stocks:
+            stock_id, ticker, shares, purchase_price, purchase_date = stock
+            value = current_value(shares, ticker)
+            c_basis = cost_basis(shares, purchase_price)
+            total_return = return_(c_basis, value)
+            r_percent = return_percent(c_basis, value)
+
+            self.tr_Holdings.item(str(stock_id), values=(ticker, shares, f"${value:,.2f}", f"${total_return:,.2f}", f"{r_percent}%"))
+            portfolio_value += value
+            portfolio_cost_basis += c_basis
+        
+        portfolio_return = portfolio_value - portfolio_cost_basis
+
+        self.lb_value.config(text=f"${portfolio_value:,.2f}")
+        self.lb_return.config(text=f"${portfolio_return:,.2f}")
+
+        self.root.after(60000, self.update_valuation)
+
 
 
 
