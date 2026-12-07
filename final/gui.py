@@ -6,7 +6,7 @@ from datetime import datetime
 from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg
 from database import add_stock, get_stock, get_stocks, remove_stock, update_stock
 from market_data import verify_valid_stock_ticker
-from portfolio import current_value, return_percent, cost_basis, return_, annualized_volatility, historical_portfolio_value
+from portfolio import current_value, return_percent, cost_basis, return_, annualized_volatility, historical_portfolio_value, daily_portfolio_returns, sharpe_ratio, max_drwdown, portfolio_beta
 
 def validate_stock_entry(ticker, shares, date_purchased) -> str | None:
     cleaned_ticker = ticker.strip()
@@ -232,7 +232,30 @@ class Application:
             self.ch_portfolio.draw()
 
     def on_bt_risk(self):
-        pass
+        stocks = get_stocks()
+        if not stocks:
+            messagebox.showerror("Add stocks before analyzing risk.")
+            return
+
+        try:
+            returns = daily_portfolio_returns(stocks)
+            volatility = returns.std() * (252 ** 0.5)
+            sharpe = sharpe_ratio(returns)
+            drawdown = max_drwdown(returns)
+            beta = portfolio_beta(returns)
+        except Exception as e:
+            messagebox.showerror("Risk Analysis Error", str(e))
+            return
+
+        risk_window = tk.Toplevel(self.root)
+        risk_window.title("Portfolio Risk Analysis")
+        risk_window.geometry("500x500")
+
+        risk_window.transient(self.root)
+
+        
+
+
 
     def on_bt_remove(self):
         selected_stock = self.tr_Holdings.selection()
