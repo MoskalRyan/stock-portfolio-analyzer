@@ -84,7 +84,7 @@ def sharpe_ratio(portfolio_returns, risk_free_rate=0.04):
     sharpe = (annual_return - risk_free_rate) / annual_volatitliy
     return sharpe
 
-def max_drawdown(portfolio_returns):
+def max_drwdown(portfolio_returns):
     cumulative_returns = (1 + portfolio_returns).cumprod()
     cumulative_returns = pd.concat([pd.Series([1.0]), cumulative_returns], ignore_index=True)
 
