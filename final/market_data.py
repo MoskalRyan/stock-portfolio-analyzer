@@ -16,3 +16,8 @@ def get_current_price(ticker):
     data = stock.info.get("regularMarketPrice")
     return data
 
+def get_historical_prices(tickers, period="1y", interval="1d"):
+    data = yf.download(tickers, period, interval, auto_adjust=True, progress=False)
+    return data["Close"]
+
+

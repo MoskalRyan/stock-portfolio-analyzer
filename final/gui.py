@@ -6,7 +6,7 @@ from datetime import datetime
 from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg
 from database import add_stock, get_stock, get_stocks, remove_stock, update_stock
 from market_data import verify_valid_stock_ticker
-from portfolio import current_value, return_percent, cost_basis, return_
+from portfolio import current_value, return_percent, cost_basis, return_, annualized_volatility
 
 def validate_stock_entry(ticker, shares, date_purchased) -> str | None:
     cleaned_ticker = ticker.strip()
@@ -51,22 +51,22 @@ class Application:
         self.op_dataselecter_var.set("1D")
 
         self.lb_portolio_value = tk.Label(root, text="Portfolio Value", font=("Helvetica", 8, "underline"))
-        self.lb_portolio_value.place(x=117, y=25, width=80, height=20)
+        self.lb_portolio_value.place(x=80, y=25, width=150, height=20)
 
         self.lb_annualized_volatility = tk.Label(root, text="Annualized Volatility", font=("Helvetica", 8, "underline"))
-        self.lb_annualized_volatility.place(x=510, y=25, width=100, height=20)
+        self.lb_annualized_volatility.place(x=470, y=25, width=150, height=20)
 
         self.lb_total_return = tk.Label(root, text="Total Return", font=("Helvetica", 8, "underline"))
-        self.lb_total_return.place(x=339, y=25, width=60, height=20)
+        self.lb_total_return.place(x=275, y=25, width=150, height=20)
 
-        self.lb_value = tk.Label(root, text="$0.00")
-        self.lb_value.place(x=120, y=45, width=50, height=20)
+        self.lb_value = tk.Label(root, text="$0.00", font=("Helvetica", 12, "bold"))
+        self.lb_value.place(x=80, y=45, width=150, height=20)
 
-        self.lb_return = tk.Label(root, text="$0.00")
-        self.lb_return.place(x=339, y=45, width=40, height=20)
+        self.lb_return = tk.Label(root, text="$0.00", font=("Helvetica", 12, "bold"))
+        self.lb_return.place(x=275, y=45, width=150, height=20)
 
-        self.lb_volatility = tk.Label(root, text="0.00%")
-        self.lb_volatility.place(x=506, y=45, width=50, height=20)
+        self.lb_volatility = tk.Label(root, text="0.00%", font=("Helvetica", 12, "bold"))
+        self.lb_volatility.place(x=470, y=45, width=150, height=20)
 
         self.ch_portfolio = FigureCanvasTkAgg(Figure(figsize=(4.90, 1.60), dpi=100, layout="constrained"), master=root)
         self.ch_portfolio_axes = self.ch_portfolio.figure.add_subplot(111)
@@ -105,7 +105,8 @@ class Application:
         self.sb_holdings.config(command=self.tr_Holdings.yview)
         self.tr_Holdings.config(yscrollcommand=self.sb_holdings.set)
         self.load_stocks()
-        self.update_valuation()
+        self.auto_update()
+        self.update_volatitlity()
 
     def load_stocks(self):
         stocks = get_stocks()
@@ -160,6 +161,8 @@ class Application:
             total_return = return_(c_basis, value)
             r_percent = return_percent(c_basis, value)
             self.tr_Holdings.insert("", "end", iid=str(stock_id), text=ticker, values=(ticker, shares, value, total_return, r_percent))
+            self.update_valuation()
+            self.update_volatitlity()
 
             new_window.destroy()
 
@@ -189,8 +192,18 @@ class Application:
         self.lb_value.config(text=f"${portfolio_value:,.2f}")
         self.lb_return.config(text=f"${portfolio_return:,.2f}")
 
-        self.root.after(60000, self.update_valuation)
+    def auto_update(self):
+        self.update_valuation()
+        self.root.after(60000, self.auto_update)
 
+    def update_volatitlity(self):
+        stocks = get_stocks()
+
+        try:
+            volatility = annualized_volatility(stocks)
+            self.lb_volatility.config(text=f"{volatility:.2%}")
+        except Exception:
+            self.lb_volatility.config(text="N/A")
 
 
 
@@ -203,6 +216,9 @@ class Application:
             stock_id = int(selected_stock[0])
             self.tr_Holdings.delete(selected_stock[0])
             remove_stock(stock_id)
+
+            self.update_valuation()
+            self.update_volatitlity()
 
 
     def plot_ch_portfolio(self, x, y):
