@@ -253,9 +253,17 @@ class Application:
 
         risk_window.transient(self.root)
 
+        tk.Label(risk_window, text="Annulized Volatility").place(x=25, y=20, width=200)
+        tk.Label(risk_window, text=f"{volatility:.2%}", font=("Helvetica", 14, "bold")).place(x=25, y=45, width=200)
+
+        tk.Label(risk_window, text="Sharpe Ratio").place(x=275, y=20, width=200)
+        tk.Label(risk_window, text=f"{sharpe:.2f}", font=("Helvetica", 14, "bold")).place(x=275, y=45, width=200)
         
+        tk.Label(risk_window, text="Maximum Drawdown").place(x=25, y=85, width=200)
+        tk.Label(risk_window, text=f"{drawdown:.2%}", font=("Helvetica", 14, "bold")).place(x=25, y=110, width=200)
 
-
+        tk.Label(risk_window, text="Portfolio Beta").place(x=275, y=85, width=200)
+        tk.Label(risk_window, text=f"{beta:.2f}", font=("Helvetica", 14, "bold")).place(x=275, y=110, width=200)
 
     def on_bt_remove(self):
         selected_stock = self.tr_Holdings.selection()

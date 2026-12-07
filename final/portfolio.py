@@ -85,7 +85,7 @@ def sharpe_ratio(portfolio_returns, risk_free_rate=0.04):
     return sharpe
 
 def max_drwdown(portfolio_returns):
-    cumulative_returns = (1 + portfolio_returns).cumrod()
+    cumulative_returns = (1 + portfolio_returns).cumprod()
     cumulative_returns = pd.concat([pd.Series([1.0]), cumulative_returns], ignore_index=True)
 
     running_max = cumulative_returns.cummax()
