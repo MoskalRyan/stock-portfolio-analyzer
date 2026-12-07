@@ -6,7 +6,7 @@ from datetime import datetime
 from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg
 from database import add_stock, get_stock, get_stocks, remove_stock, update_stock
 from market_data import verify_valid_stock_ticker
-from portfolio import current_value, return_percent, cost_basis, return_, annualized_volatility, historical_portfolio_value, daily_portfolio_returns, sharpe_ratio, max_drwdown, portfolio_beta
+from portfolio import current_value, return_percent, cost_basis, return_, annualized_volatility, historical_portfolio_value, daily_portfolio_returns, sharpe_ratio, max_drwdown, portfolio_beta, portfolio_allocation
 
 def validate_stock_entry(ticker, shares, date_purchased) -> str | None:
     cleaned_ticker = ticker.strip()
@@ -264,6 +264,21 @@ class Application:
 
         tk.Label(risk_window, text="Portfolio Beta").place(x=275, y=85, width=200)
         tk.Label(risk_window, text=f"{beta:.2f}", font=("Helvetica", 14, "bold")).place(x=275, y=110, width=200)
+
+        allocation = portfolio_allocation(stocks)
+        figure = Figure(figsize=(4.5,3), dpi=100, layout="constrained")
+        pie_chart = figure.add_subplot(111)
+
+        pie_chart.pie(allocation.values(), labels=allocation.keys(), autopct="%1.1f%%", startangle=90)
+        pie_chart.set_title("Portfolio Allocation")
+
+        canvas = FigureCanvasTkAgg(figure, master=risk_window)
+        canvas.draw()
+        canvas.get_tk_widget().place(x=25, y=150, width=450, height=300)
+
+        tk.Button(risk_window, text="Close", command=risk_window.destroy).place(x=200, y=460, width=100, height=30)
+
+
 
     def on_bt_remove(self):
         selected_stock = self.tr_Holdings.selection()

@@ -84,7 +84,7 @@ def sharpe_ratio(portfolio_returns, risk_free_rate=0.04):
     sharpe = (annual_return - risk_free_rate) / annual_volatitliy
     return sharpe
 
-def max_drwdown(portfolio_returns):
+def max_drawdown(portfolio_returns):
     cumulative_returns = (1 + portfolio_returns).cumprod()
     cumulative_returns = pd.concat([pd.Series([1.0]), cumulative_returns], ignore_index=True)
 
@@ -112,3 +112,18 @@ def portfolio_beta(porfolio_returns):
         return float("nan")
 
     return covariance/market_variance
+
+def portfolio_allocation(stocks):
+    allocation = {}
+
+    for stock in stocks:
+        ticker = stock[1].strip().upper()
+        shares = stock[2]
+        value = current_value(shares, ticker)
+
+        if ticker in allocation:
+            allocation[ticker] += value
+        else:
+            allocation[ticker] = value
+
+    return allocation
