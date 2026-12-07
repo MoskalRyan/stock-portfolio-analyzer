@@ -6,7 +6,7 @@ from datetime import datetime
 from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg
 from database import add_stock, get_stock, get_stocks, remove_stock, update_stock
 from market_data import verify_valid_stock_ticker
-from portfolio import current_value, return_percent, cost_basis, return_, annualized_volatility
+from portfolio import current_value, return_percent, cost_basis, return_, annualized_volatility, historical_portfolio_value
 
 def validate_stock_entry(ticker, shares, date_purchased) -> str | None:
     cleaned_ticker = ticker.strip()
@@ -72,7 +72,7 @@ class Application:
         self.ch_portfolio_axes = self.ch_portfolio.figure.add_subplot(111)
         self.ch_portfolio_axes.set_title("Portfolio Value Over Time")
         self.ch_portfolio.draw()
-        self.ch_portfolio.get_tk_widget().place(x=120, y=80, width=490, height=160)
+        self.ch_portfolio.get_tk_widget().place(x=10, y=80, width=680, height=160)
 
         self.bt_add = tk.Button(root, text="Add Stock", command=self.on_bt_add)
         self.bt_add.place(x=129, y=249, width=68, height=30)
@@ -99,7 +99,7 @@ class Application:
         self.bt_remove = tk.Button(root, text="Remove Stock", command=self.on_bt_remove)
         self.bt_remove.place(x=210, y=249, width=100, height=30)
 
-        self.op_dataselecter = tk.OptionMenu(root, self.op_dataselecter_var, "1D", "5D", "1M", "6M", "YTD", "1Y", "5Y", "Max")
+        self.op_dataselecter = tk.OptionMenu(root, self.op_dataselecter_var, "1D", "5D", "1M", "6M", "YTD", "1Y", "5Y", "Max", command=lambda selection: self.update_chart())
         self.op_dataselecter.place(x=534, y=250, width=70, height=30)
 
         self.sb_holdings.config(command=self.tr_Holdings.yview)
@@ -107,6 +107,7 @@ class Application:
         self.load_stocks()
         self.auto_update()
         self.update_volatitlity()
+        self.update_chart()
 
     def load_stocks(self):
         stocks = get_stocks()
@@ -163,6 +164,7 @@ class Application:
             self.tr_Holdings.insert("", "end", iid=str(stock_id), text=ticker, values=(ticker, shares, value, total_return, r_percent))
             self.update_valuation()
             self.update_volatitlity()
+            self.update_chart()
 
             new_window.destroy()
 
@@ -205,7 +207,29 @@ class Application:
         except Exception:
             self.lb_volatility.config(text="N/A")
 
+    def update_chart(self):
+        time_range = self.op_dataselecter_var.get()
+        periods = {
+            "1D": ("1d", "5m"),
+            "5D": ("5d", "15m"),
+            "1M": ("1mo", "1d"),
+            "6M": ("6mo", "1d"),
+            "YTD": ("ytd", "1d"),
+            "1Y": ("1y", "1d"),
+            "5Y": ("5y", "1wk"),
+            "Max": ("max", "1mo")
+        }
 
+        period, interval = periods[time_range]
+        stocks = get_stocks()
+
+        try:
+            values = historical_portfolio_value(stocks, period, interval)
+            self.plot_ch_portfolio(values.index, values.values)
+        except Exception:
+            self.ch_portfolio_axes.clear()
+            self.ch_portfolio_axes.set_title("Historical Data Unavailable")
+            self.ch_portfolio.draw()
 
     def on_bt_risk(self):
         pass
@@ -219,11 +243,36 @@ class Application:
 
             self.update_valuation()
             self.update_volatitlity()
+            self.update_chart()
 
 
     def plot_ch_portfolio(self, x, y):
         """Redraw the chart from two equal-length sequences."""
         self.ch_portfolio_axes.clear()
-        self.ch_portfolio_axes.plot(x, y)
-        self.ch_portfolio_axes.set_title("Portfolio Value Over Time")
+        if self.op_dataselecter_var.get() == "5D":
+            self.ch_portfolio_axes.plot(range(len(x)), y)
+
+            ticks = []
+            labels = []
+            for i in range(len(x)):
+                if i == 0 or x[i].date() != x[i-1].date():
+                    ticks.append(i)
+                    labels.append(x[i].strftime("%m/%d"))
+            self.ch_portfolio_axes.set_xticks(ticks)
+            self.ch_portfolio_axes.set_xticklabels(labels)
+        elif self.op_dataselecter_var.get() == "1D":
+            self.ch_portfolio_axes.plot(x, y)
+            step = (len(x)-1) // 5
+            ticks = x[::step][:6]
+            self.ch_portfolio_axes.set_xticks(ticks)
+            self.ch_portfolio_axes.set_xticklabels([date.strftime("%I:%M %p") for date  in ticks])
+        else:
+            self.ch_portfolio_axes.plot(x, y)
+            if len(x) > 6:
+                step = (len(x)-1) // 5
+                self.ch_portfolio_axes.set_xticks(x[::step][:6])
+        
+        self.ch_portfolio_axes.tick_params(axis="x", labelsize=8)
+        self.ch_portfolio_axes.set_title("Historical Value of Current Holdings")
+        
         self.ch_portfolio.draw()

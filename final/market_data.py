@@ -17,7 +17,7 @@ def get_current_price(ticker):
     return data
 
 def get_historical_prices(tickers, period="1y", interval="1d"):
-    data = yf.download(tickers, period, interval, auto_adjust=True, progress=False)
+    data = yf.download(tickers=tickers, period=period, interval=interval, auto_adjust=True, progress=False)
     return data["Close"]
 
 

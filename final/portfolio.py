@@ -58,3 +58,23 @@ def historical_portfolio_value(stocks, period, interval):
     holdings = {}
     for stock in stocks:
         ticker = stock[1].strip().upper()
+        shares = float(stock[2])
+
+        if ticker in holdings:
+            holdings[ticker] += shares
+        else:
+            holdings[ticker] = shares
+
+    tickers = list(holdings.keys())
+    prices = get_historical_prices(tickers, period=period, interval=interval)
+
+    if isinstance(prices, pd.Series):
+        prices = prices.to_frame(name=tickers[0])
+
+    if prices.empty:
+        raise ValueError("No Historical Prices")
+
+    shares = pd.Series(holdings)
+    stock_values = prices * shares
+    portfolio_values = stock_values.sum(axis=1)
+    return portfolio_values
