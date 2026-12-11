@@ -1,0 +1,22 @@
+#python cache files
+__pycache__/
+*.pyc
+*.pyo
+
+#Virtual environments
+.venv/
+venv/
+env/
+
+#Environment variables
+.env
+.env.*
+
+#SQlite database files
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+
+#Log files
+*.log
