@@ -293,7 +293,6 @@ class Application:
 
 
     def plot_ch_portfolio(self, x, y):
-        """Redraw the chart from two equal-length sequences."""
         self.ch_portfolio_axes.clear()
         if self.op_dataselecter_var.get() == "5D":
             self.ch_portfolio_axes.plot(range(len(x)), y)
